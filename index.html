@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="RoomieRadar Public — demo PG/room finder, roommate match quiz and rent split calculator for Indian students and young workers.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; manifest-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="icon" href="data:,">
+<title>RoomieRadar Public</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBF6E9; --surface:#FFFDF6; --surface2:#F3EAD3; --text:#23201B; --muted:#5C5546;
+  --accent:#2545A8; --accent-soft:#DCE4FA; --hl:#FACC15; --success:#177245; --success-soft:#D9F0E1;
+  --danger:#B3261E; --danger-soft:#FBE3E0; --warning:#8A5A00; --warning-soft:#FFF0C2;
+  --ink:#23201B; --shadow:#23201B; --radius:18px;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#1D1B16;--surface:#29261E;--surface2:#353126;--text:#F5EFDD;--muted:#C9BFA6;
+  --accent:#9DB4FF;--accent-soft:#2C3766;--hl:#FACC15;--success:#7BD8A4;--success-soft:#1E4030;
+  --danger:#FFA49D;--danger-soft:#4A2622;--warning:#FFD166;--warning-soft:#4A3A14;--ink:#F5EFDD;--shadow:#000}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Hind,system-ui,sans-serif;font-size:16.5px;line-height:1.55;
+  background-image:radial-gradient(color-mix(in oklch,var(--text) 7%,transparent) 1px,transparent 1.4px);background-size:22px 22px;
+  padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+h1,h2,h3,.baloo{font-family:"Baloo 2",Hind,sans-serif;line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:2px solid var(--ink)}
+.hbar{display:flex;align-items:center;gap:12px;padding:10px 0}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Baloo 2";font-weight:800;font-size:1.35rem}
+.logo svg{flex:none}
+.logo .hl{background:linear-gradient(transparent 58%,var(--hl) 58%);padding:0 3px;color:var(--text)}
+.hbar .sp{flex:1}
+.langsel{display:flex;align-items:center;gap:8px;font-weight:600}
+select,input[type=text],input[type=number],input[type=password],textarea{
+  min-height:48px;border:2px solid var(--ink);border-radius:12px;background:var(--surface);padding:10px 12px;width:100%}
+.langsel select{width:auto;max-width:118px;font-weight:700}
+[hidden]{display:none!important}
+@media(max-width:560px){.langsel>span{display:none}.logo{font-size:1.12rem}.logo svg{width:32px;height:32px}.langsel select{max-width:104px;padding:10px 8px}}
+.banner{margin:16px 0 0;background:var(--warning-soft);border:2px solid var(--ink);border-radius:var(--radius);
+  box-shadow:4px 4px 0 var(--shadow);padding:14px 16px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.banner b{font-family:"Baloo 2"}
+.banner p{margin:2px 0 0;color:var(--text)}
+.banner .grow{flex:1;min-width:220px}
+.btn{border:2px solid var(--ink);border-radius:999px;background:var(--surface);padding:10px 18px;font-weight:700;
+  box-shadow:3px 3px 0 var(--shadow);transition:transform .15s var(--ease),box-shadow .15s var(--ease);display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--shadow)}
+.btn:active{box-shadow:1px 1px 0 var(--shadow)}
+.btn.primary{background:var(--hl);color:#23201B}
+.btn.blue{background:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.btn.blue{color:#141824}}
+.btn.small{min-height:48px;padding:8px 14px;font-size:.95rem}
+.btn[aria-pressed=true]{background:var(--accent-soft)}
+.btn.danger{background:var(--danger-soft)}
+nav.tabs{display:none;gap:8px;padding:14px 0 2px;flex-wrap:wrap}
+.tabbtn{border:2px solid var(--ink);background:var(--surface);border-radius:999px;padding:10px 18px;font-weight:700;box-shadow:3px 3px 0 var(--shadow)}
+.tabbtn[aria-selected=true]{background:var(--hl);color:#23201B}
+.hero{padding:26px 0 6px;position:relative}
+.hero h1{font-size:clamp(2rem,6vw,3.4rem);font-weight:800;max-width:16ch}
+.hero h1 .mark{background:linear-gradient(transparent 56%,var(--hl) 56%);padding:0 4px}
+.hero p{color:var(--muted);max-width:56ch;font-size:1.08rem;margin:10px 0 0}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.stat{background:var(--surface);border:2px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--shadow);padding:8px 14px;font-weight:600}
+.stat b{font-family:"Baloo 2";font-size:1.15rem;color:var(--accent)}
+.card{background:var(--surface);border:2px solid var(--ink);border-radius:var(--radius);box-shadow:5px 5px 0 var(--shadow);padding:18px}
+.filters{margin-top:20px;display:grid;gap:12px}
+.fgrid{display:grid;gap:12px;grid-template-columns:1fr}
+label.fl{display:block;font-weight:700;font-size:.92rem}
+label.fl>span{display:block;margin-bottom:5px}
+.frow{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.frow .grow{flex:1;min-width:160px}
+.grid{display:grid;gap:18px;margin:22px 0 8px;grid-template-columns:1fr}
+.listing{overflow:hidden;padding:0;display:flex;flex-direction:column;transition:transform .25s var(--ease)}
+@media(hover:hover){.listing:hover{transform:translateY(-3px) rotate(-.3deg)}}
+.lhead{min-height:118px;border-bottom:2px solid var(--ink);position:relative;display:flex;align-items:flex-end;padding:12px 96px 12px 12px}
+.lhead svg.house{position:absolute;right:14px;bottom:8px;opacity:.9}
+.tint1{background:#FDE68A}.tint2{background:#BFDBFE}.tint3{background:#BBF7D0}.tint4{background:#FBCFE8}.tint5{background:#DDD6FE}.tint6{background:#FED7AA}
+.tag{display:inline-block;background:var(--surface);border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font-weight:700;font-size:.82rem;margin:0 6px 6px 0}
+.tag.demo{background:var(--hl);color:#23201B}
+.tag.mine{background:var(--success-soft)}
+.lbody{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.lbody h3{font-size:1.22rem}
+.meta{color:var(--muted);font-weight:600}
+.rent{font-family:"Baloo 2";font-size:1.5rem;font-weight:800}
+.rent small{font-size:.9rem;color:var(--muted);font-family:Hind;font-weight:600}
+.amen{display:flex;flex-wrap:wrap;gap:6px}
+.amen span{background:var(--surface2);border:1.5px solid var(--ink);border-radius:999px;padding:1px 9px;font-size:.85rem;font-weight:600}
+.lfoot{display:flex;gap:10px;margin-top:auto;padding-top:8px;flex-wrap:wrap}
+.lfoot .btn{flex:1}
+.favbtn[aria-pressed=true]{background:var(--hl);color:#23201B}
+.empty{text-align:center;padding:34px 18px;color:var(--muted)}
+section.view{display:none;padding-top:8px}
+section.view.on{display:block;animation:fade .3s var(--ease)}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.vhead{padding:22px 0 4px}
+.vhead h2{font-size:clamp(1.7rem,5vw,2.4rem)}
+.vhead p{color:var(--muted);max-width:60ch;margin:8px 0 0}
+.q{margin-top:18px}
+.q h3{font-size:1.15rem;margin-bottom:10px}
+.pills{display:flex;gap:10px;flex-wrap:wrap}
+.pills label{position:relative}
+.pills input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.pills .pill{display:inline-flex;align-items:center;min-height:48px;border:2px solid var(--ink);border-radius:999px;
+  padding:10px 18px;font-weight:700;background:var(--surface);box-shadow:3px 3px 0 var(--shadow);transition:transform .15s var(--ease)}
+.pills input:checked+.pill{background:var(--hl);color:#23201B}
+.pills input:focus-visible+.pill{outline:3px solid var(--accent);outline-offset:2px}
+.match{margin-top:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.avatar{width:56px;height:56px;flex:none;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;
+  font-family:"Baloo 2";font-weight:800;font-size:1.3rem;background:var(--accent-soft);box-shadow:3px 3px 0 var(--shadow)}
+.bar{height:16px;border:2px solid var(--ink);border-radius:999px;background:var(--surface2);overflow:hidden;min-width:140px;flex:1}
+.bar i{display:block;height:100%;background:var(--hl);transition:width .6s var(--ease)}
+.pct{font-family:"Baloo 2";font-weight:800;font-size:1.4rem;color:var(--accent)}
+.form{display:grid;gap:14px;margin-top:18px}
+.splititem{margin-top:16px}
+.splititem .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.status{border:2px solid var(--ink);border-radius:999px;padding:2px 12px;font-weight:800;font-size:.85rem}
+.status.pending{background:var(--warning-soft);color:var(--warning)}
+.status.settled{background:var(--success-soft);color:var(--success)}
+.safe{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px}
+.safe li{display:flex;gap:14px;align-items:flex-start}
+.safe button.tick{flex:none;width:48px;height:48px;border:2px solid var(--ink);border-radius:14px;background:var(--surface);
+  box-shadow:3px 3px 0 var(--shadow);font-size:1.3rem;font-weight:800;line-height:1}
+.safe li.done button.tick{background:var(--success-soft)}
+.safe li.done h3{text-decoration:line-through}
+.safe p{margin:2px 0 0;color:var(--muted)}
+footer{margin-top:36px;color:var(--muted);font-size:.95rem;border-top:2px dashed var(--ink);padding-top:16px}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:2px solid var(--ink);
+  display:flex;padding:8px 6px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.bottomnav .tabbtn{flex:1;border:none;box-shadow:none;background:transparent;border-radius:14px;padding:8px 2px;font-size:.82rem;min-height:52px}
+.bottomnav .tabbtn[aria-selected=true]{background:var(--hl);color:#23201B;border:2px solid var(--ink)}
+#toast{position:fixed;left:50%;bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,16px);
+  background:var(--text);color:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:12px 18px;font-weight:700;
+  opacity:0;pointer-events:none;transition:opacity .25s var(--ease),transform .25s var(--ease);z-index:60;max-width:min(92vw,480px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+dialog{border:2px solid var(--ink);border-radius:var(--radius);background:var(--surface);color:var(--text);
+  box-shadow:6px 6px 0 var(--shadow);padding:22px;max-width:min(92vw,420px);width:100%}
+dialog::backdrop{background:rgba(20,18,12,.5)}
+dialog h3{font-size:1.35rem}
+dialog p{color:var(--muted)}
+.err{color:var(--danger);font-weight:700;min-height:1.4em}
+.drow{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.drow .btn{flex:1}
+@media(min-width:700px){
+  .fgrid{grid-template-columns:repeat(3,1fr)}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .form.two{grid-template-columns:1fr 1fr}
+  .form.two .full{grid-column:1/-1}
+}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:761px){
+  nav.tabs{display:flex}
+  .bottomnav{display:none}
+  body{padding-bottom:40px}
+  #toast{bottom:28px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap hbar">
+  <div class="logo">
+    <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#FACC15" stroke="#23201B" stroke-width="3"/><circle cx="24" cy="24" r="11" fill="none" stroke="#2545A8" stroke-width="3"/><circle cx="24" cy="24" r="3.5" fill="#23201B"/><path d="M24 24 L38 12" stroke="#23201B" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="17" r="3" fill="#2545A8" stroke="#23201B" stroke-width="2"/></svg>
+    <span>Roomie<span class="hl">Radar</span></span>
+  </div>
+  <div class="sp"></div>
+  <label class="langsel"><span data-i18n="langLabel">Language</span>
+    <select id="langSel" aria-label="Language">
+      <option value="en">English</option><option value="hi">हिन्दी</option>
+      <option value="hg">Hinglish</option><option value="mr">मराठी</option>
+    </select></label>
+</div></header>
+
+<main class="wrap">
+  <div class="banner" role="note">
+    <div class="grow"><b data-i18n="banner">Public demo version</b>
+      <p data-i18n="bannerSub">Your data stays only in this browser (localStorage). There is no shared database, and the seeded listings are sample/demo listings to explore — not real available rooms.</p>
+      <p data-i18n="installHint">Tip: use your browser menu → “Add to Home Screen” to keep RoomieRadar like an app. No APK is claimed.</p>
+    </div>
+  </div>
+
+  <nav class="tabs" id="topTabs" aria-label="Sections"></nav>
+
+  <!-- EXPLORE -->
+  <section class="view on" id="view-explore">
+    <div class="hero">
+      <h1><span data-i18n="heroTitle1">Find your room.</span> <span class="mark" data-i18n="heroTitle2">Find your people.</span></h1>
+      <p data-i18n="heroSub">PGs, shared rooms and flats for students &amp; young workers across India — explore sample listings, save favourites, match a roommate vibe, and split rent without the awkward maths.</p>
+      <div class="stats">
+        <span class="stat"><b id="statListings">0</b> <span data-i18n="statListings">listings to explore</span></span>
+        <span class="stat"><b id="statCities">0</b> <span data-i18n="statCities">cities</span></span>
+        <span class="stat"><b id="statSaved">0</b> <span data-i18n="statSaved">saved by you</span></span>
+      </div>
+    </div>
+
+    <form class="card filters" id="filterForm">
+      <label class="fl"><span data-i18n="search">Search area or keyword</span>
+        <input type="text" id="fSearch" maxlength="60" data-i18n-ph="searchPh" placeholder="e.g. Kharghar, near station…"></label>
+      <div class="fgrid">
+        <label class="fl"><span data-i18n="city">City</span><select id="fCity"></select></label>
+        <label class="fl"><span data-i18n="type">Type</span>
+          <select id="fType"><option value="" data-i18n="allTypes">All types</option>
+            <option value="pg" data-i18n="pg">PG</option><option value="shared" data-i18n="shared">Shared room</option>
+            <option value="flat" data-i18n="flat">Flat</option></select></label>
+        <label class="fl"><span data-i18n="gender">Gender preference</span>
+          <select id="fGender"><option value="" data-i18n="anyGender">Any</option>
+            <option value="boys" data-i18n="boys">Boys</option><option value="girls" data-i18n="girls">Girls</option>
+            <option value="coed" data-i18n="coed">Co-ed / anyone</option></select></label>
+        <label class="fl"><span data-i18n="budget">Max budget / month</span>
+          <select id="fBudget"><option value="" data-i18n="anyBudget">Any budget</option>
+            <option value="6000">₹6,000</option><option value="9000">₹9,000</option>
+            <option value="13000">₹13,000</option><option value="20000">₹20,000</option></select></label>
+        <label class="fl"><span data-i18n="sort">Sort</span>
+          <select id="fSort"><option value="new" data-i18n="sortNew">Newest first</option>
+            <option value="low" data-i18n="sortLow">Rent: low to high</option>
+            <option value="high" data-i18n="sortHigh">Rent: high to low</option></select></label>
+        <div class="fl"><span data-i18n="favOnlyLabel">Favourites</span>
+          <button type="button" class="btn" id="favOnlyBtn" aria-pressed="false" style="width:100%" data-i18n="favOnly">★ Saved only</button></div>
+      </div>
+    </form>
+
+    <p class="meta" id="resultCount" style="margin:18px 2px 0"></p>
+    <div class="grid" id="listingGrid"></div>
+    <div class="card empty" id="noResults" hidden><h3 data-i18n="noResults">No listings match those filters.</h3>
+      <p data-i18n="noResultsSub">Try a bigger budget or clear the search.</p></div>
+  </section>
+
+  <!-- MATCH -->
+  <section class="view" id="view-match">
+    <div class="vhead"><h2 data-i18n="matchTitle">Roommate match quiz</h2>
+      <p data-i18n="matchSub">Answer 5 quick vibe questions. We compare you with sample roommate profiles and show a match % — demo profiles, not real people.</p></div>
+    <form id="quizForm"></form>
+    <div style="margin-top:20px"><button class="btn primary" id="quizBtn" data-i18n="findMatch">Find my match %</button></div>
+    <div id="matchResults"></div>
+  </section>
+
+  <!-- SPLIT -->
+  <section class="view" id="view-split">
+    <div class="vhead"><h2 data-i18n="splitTitle">Rent &amp; expense split</h2>
+      <p data-i18n="splitSub">Add rent, deposit, groceries or a pizza night. We divide it equally and remember Pending / Settled — saved only in this browser.</p></div>
+    <form class="card form" id="splitForm">
+      <label class="fl"><span data-i18n="splitName">What is this split for?</span>
+        <input type="text" id="sName" maxlength="60" data-i18n-ph="splitNamePh" placeholder="e.g. August rent + Wi-Fi"></label>
+      <label class="fl"><span data-i18n="total">Total amount (₹)</span>
+        <input type="number" id="sTotal" min="1" max="1000000" inputmode="numeric" placeholder="18000"></label>
+      <label class="fl"><span data-i18n="names">Names, separated by commas</span>
+        <input type="text" id="sNames" maxlength="120" data-i18n-ph="namesPh" placeholder="e.g. Aarav, Meera, Kabir"></label>
+      <button class="btn primary" type="submit" data-i18n="createSplit">Create split</button>
+    </form>
+    <div id="splitList"></div>
+    <div class="card empty" id="noSplits" style="margin-top:18px"><h3 data-i18n="noSplits">No splits yet.</h3>
+      <p data-i18n="noSplitsSub">Your first split will appear here with per-person amounts.</p></div>
+  </section>
+
+  <!-- ADD -->
+  <section class="view" id="view-add">
+    <div class="vhead"><h2 data-i18n="addTitle">Add your own listing</h2>
+      <p data-i18n="addSub">Listing a spare room or PG bed? Add it here — it is saved only in this browser, so only you see it on this device. Never share Aadhaar, bank details or your full address.</p></div>
+    <form class="card form two" id="addForm">
+      <label class="fl full"><span data-i18n="fTitle">Listing title</span>
+        <input type="text" id="aTitle" maxlength="60" data-i18n-ph="fTitlePh" placeholder="e.g. 1 bed in 2-sharing PG near college"></label>
+      <label class="fl"><span data-i18n="fCity">City</span><select id="aCity"></select></label>
+      <label class="fl"><span data-i18n="fArea">Area (not full address)</span>
+        <input type="text" id="aArea" maxlength="40" data-i18n-ph="fAreaPh" placeholder="e.g. Kharghar, Sector 12"></label>
+      <label class="fl"><span data-i18n="fRent">Rent / month (₹)</span>
+        <input type="number" id="aRent" min="1000" max="200000" inputmode="numeric" placeholder="7500"></label>
+      <label class="fl"><span data-i18n="fType">Type</span>
+        <select id="aType"><option value="pg" data-i18n="pg">PG</option>
+          <option value="shared" data-i18n="shared">Shared room</option><option value="flat" data-i18n="flat">Flat</option></select></label>
+      <label class="fl"><span data-i18n="fGender">Gender preference</span>
+        <select id="aGender"><option value="coed" data-i18n="coed">Co-ed / anyone</option>
+          <option value="boys" data-i18n="boys">Boys</option><option value="girls" data-i18n="girls">Girls</option></select></label>
+      <label class="fl full"><span data-i18n="fDesc">Short description</span>
+        <textarea id="aDesc" rows="3" maxlength="160" data-i18n-ph="fDescPh" placeholder="Furnished, food included, 5 min from station…"></textarea></label>
+      <button class="btn primary full" type="submit" data-i18n="addBtn">Add listing</button>
+    </form>
+    <h3 class="baloo" style="margin-top:26px;font-size:1.3rem" data-i18n="myListings">Your listings on this device</h3>
+    <div class="grid" id="myGrid"></div>
+    <div class="card empty" id="noMine"><p data-i18n="noMine">You have not added a listing yet.</p></div>
+    <div style="margin-top:22px"><button class="btn danger" id="clearBtn" data-i18n="clearData">Clear all my data on this device (PIN)</button></div>
+  </section>
+
+  <!-- SAFETY -->
+  <section class="view" id="view-safety">
+    <div class="vhead"><h2 data-i18n="safetyTitle">Safety checklist</h2>
+      <p data-i18n="safetySub">Before you pay anyone a single rupee, run through this. Tap each item as you verify it.</p>
+      <p class="meta" id="safeProgress"></p></div>
+    <ul class="safe" id="safeList"></ul>
+  </section>
+
+  <footer>
+    <p data-i18n="footer">RoomieRadar Public is a demo for exploring ideas. Sample listings and profiles are not real offers. Always verify in person, use a written agreement, and never share Aadhaar, OTPs or bank details with strangers.</p>
+  </footer>
+</main>
+
+<nav class="bottomnav" id="bottomTabs" aria-label="Sections"></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="pinDialog">
+  <h3 data-i18n="pinTitle">Owner PIN required</h3>
+  <p data-i18n="pinSub">Deleting listings or clearing data needs the demo owner PIN. Demo PIN: 1234 (hashed check, repeated wrong tries lock it).</p>
+  <label class="fl"><span data-i18n="pinLabel">Enter PIN</span>
+    <input type="password" id="pinInput" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••"></label>
+  <p class="err" id="pinErr" aria-live="polite"></p>
+  <div class="drow">
+    <button class="btn" id="pinCancel" data-i18n="cancel">Cancel</button>
+    <button class="btn primary" id="pinOk" data-i18n="unlock">Unlock</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+/* ---------- i18n ---------- */
+var I18N={
+en:{langLabel:"Language",banner:"Public demo version",bannerSub:"Your data stays only in this browser (localStorage). There is no shared database, and the seeded listings are sample/demo listings to explore — not real available rooms.",installHint:"Tip: use your browser menu → “Add to Home Screen” to keep RoomieRadar like an app. No APK is claimed.",installBtn:"Install app",
+tabExplore:"Explore",tabMatch:"Match",tabSplit:"Split",tabAdd:"Add listing",tabSafety:"Safety",
+heroTitle1:"Find your room.",heroTitle2:"Find your people.",heroSub:"PGs, shared rooms and flats for students & young workers across India — explore sample listings, save favourites, match a roommate vibe, and split rent without the awkward maths.",
+statListings:"listings to explore",statCities:"cities",statSaved:"saved by you",
+search:"Search area or keyword",searchPh:"e.g. Kharghar, near station…",city:"City",allCities:"All cities",type:"Type",allTypes:"All types",pg:"PG",shared:"Shared room",flat:"Flat",gender:"Gender preference",anyGender:"Any",boys:"Boys",girls:"Girls",coed:"Co-ed / anyone",budget:"Max budget / month",anyBudget:"Any budget",sort:"Sort",sortNew:"Newest first",sortLow:"Rent: low to high",sortHigh:"Rent: high to low",favOnlyLabel:"Favourites",favOnly:"★ Saved only",
+results:"{n} listing(s) found",noResults:"No listings match those filters.",noResultsSub:"Try a bigger budget or clear the search.",
+sample:"SAMPLE / DEMO",yourListing:"YOUR LISTING",perMonth:"/ month",deposit:"Deposit",contact:"Contact via app",contactNote:"Demo: contact is masked (•• •••• ••••). In a real app you would chat safely inside it — never share your number publicly.",save:"☆ Save",saved:"★ Saved",del:"Delete",msgSaved:"Saved to favourites ★",msgRemoved:"Removed from favourites",msgDeleted:"Deleted.",msgCleared:"All your data on this device is cleared.",
+am_wifi:"Wi-Fi",am_food:"Food incl.",am_ac:"AC",am_laundry:"Laundry",am_gym:"Gym",am_parking:"Parking",am_furnished:"Furnished",am_backup:"Power backup",
+matchTitle:"Roommate match quiz",matchSub:"Answer 5 quick vibe questions. We compare you with sample roommate profiles and show a match % — demo profiles, not real people.",
+qSleep:"Sleep schedule?",sEarly:"Early bird",sLate:"Night owl",sFlex:"Flexible",qClean:"Cleanliness?",cTidy:"Very tidy",cMod:"Moderate",cRelax:"Relaxed",qBudget:"Monthly budget vibe?",bLow:"Under ₹7k",bMid:"₹7k–₹12k",bHigh:"₹12k+",qFood:"Food preference?",fVeg:"Veg",fNon:"Non-veg ok",fAny:"Anything goes",qVibe:"Study / social vibe?",vStudy:"Study-first",vSocial:"Social butterfly",vBal:"Balanced",
+findMatch:"Find my match %",matchResult:"Your sample matches",sampleProfile:"Sample profile",matchNote:"Demo only — these are sample profiles to show how matching works, not real people looking for roommates.",
+splitTitle:"Rent & expense split",splitSub:"Add rent, deposit, groceries or a pizza night. We divide it equally and remember Pending / Settled — saved only in this browser.",
+splitName:"What is this split for?",splitNamePh:"e.g. August rent + Wi-Fi",total:"Total amount (₹)",names:"Names, separated by commas",namesPh:"e.g. Aarav, Meera, Kabir",createSplit:"Create split",perPerson:"per person",people:"people",pending:"Pending",settled:"Settled",markSettled:"Mark settled",markPending:"Mark pending",noSplits:"No splits yet.",noSplitsSub:"Your first split will appear here with per-person amounts.",splitCreated:"Split created — {amt} per person.",
+addTitle:"Add your own listing",addSub:"Listing a spare room or PG bed? Add it here — it is saved only in this browser, so only you see it on this device. Never share Aadhaar, bank details or your full address.",
+fTitle:"Listing title",fTitlePh:"e.g. 1 bed in 2-sharing PG near college",fCity:"City",fArea:"Area (not full address)",fAreaPh:"e.g. Kharghar, Sector 12",fRent:"Rent / month (₹)",fType:"Type",fGender:"Gender preference",fDesc:"Short description",fDescPh:"Furnished, food included, 5 min from station…",addBtn:"Add listing",added:"Listing added — find it in Explore and below.",myListings:"Your listings on this device",noMine:"You have not added a listing yet.",clearData:"Clear all my data on this device (PIN)",
+safetyTitle:"Safety checklist",safetySub:"Before you pay anyone a single rupee, run through this. Tap each item as you verify it.",safeProgress:"{done} of {total} verified",
+s1t:"Visit in person first",s1d:"See the room, water, light and neighbourhood yourself. Never pay for a room you have only seen in photos.",
+s2t:"Verify the owner / manager",s2d:"Ask who owns the place and see an ID + ownership or rent agreement proof in person. Do not send your own Aadhaar or bank details to strangers.",
+s3t:"Written agreement",s3d:"Get rent, deposit, notice period and rules in writing (rent agreement / PG form) before moving in.",
+s4t:"Deposit receipt",s4d:"Pay by UPI/bank transfer where possible and always take a signed receipt for deposit and first rent. Avoid large cash payments.",
+s5t:"Check total cost",s5d:"Confirm food, electricity, Wi-Fi, maintenance and lock-in charges — the headline rent is rarely the full cost.",
+s6t:"Trust your gut",s6d:"Pressure to pay immediately, prices far below area rates, or refusing a visit are red flags. Walk away.",
+pinTitle:"Owner PIN required",pinSub:"Deleting listings or clearing data needs the demo owner PIN. Demo PIN: 1234 (hashed check, repeated wrong tries lock it).",pinLabel:"Enter PIN",unlock:"Unlock",cancel:"Cancel",pinWrong:"Wrong PIN. {n} try/tries left before lockout.",pinLocked:"Locked after too many wrong tries. Try again in {s}s.",pinOk:"PIN accepted.",
+rateLimit:"Slow down — too many submissions. Wait a few seconds and try again.",fillAll:"Please fill all fields properly.",invalidRent:"Rent must be between ₹1,000 and ₹2,00,000.",invalidSplit:"Enter a valid amount and at least 2 names.",
+footer:"RoomieRadar Public is a demo for exploring ideas. Sample listings and profiles are not real offers. Always verify in person, use a written agreement, and never share Aadhaar, OTPs or bank details with strangers."},
+hi:{langLabel:"भाषा",banner:"सार्वजनिक डेमो संस्करण",bannerSub:"आपका डेटा केवल इसी ब्राउज़र में रहता है (localStorage)। कोई साझा डेटाबेस नहीं है, और दी गई लिस्टिंग केवल देखने के लिए नमूना/डेमो हैं — असली उपलब्ध कमरे नहीं।",installHint:"टिप: ब्राउज़र मेनू → “होम स्क्रीन पर जोड़ें” से RoomieRadar को ऐप जैसा रखें। कोई APK होने का दावा नहीं है।",installBtn:"ऐप इंस्टॉल करें",
+tabExplore:"खोजें",tabMatch:"मैच",tabSplit:"बँटवारा",tabAdd:"लिस्टिंग जोड़ें",tabSafety:"सुरक्षा",
+heroTitle1:"अपना कमरा खोजें।",heroTitle2:"अपने लोग खोजें।",heroSub:"भारत भर के छात्रों और युवा कर्मचारियों के लिए PG, साझा कमरे और फ्लैट — नमूना लिस्टिंग देखें, पसंदीदा सहेजें, रूममेट मैच करें और किराया बिना झंझट बाँटें।",
+statListings:"देखने के लिए लिस्टिंग",statCities:"शहर",statSaved:"आपके सहेजे हुए",
+search:"इलाका या शब्द खोजें",searchPh:"जैसे खारघर, स्टेशन के पास…",city:"शहर",allCities:"सभी शहर",type:"प्रकार",allTypes:"सभी प्रकार",pg:"PG",shared:"साझा कमरा",flat:"फ्लैट",gender:"लिंग पसंद",anyGender:"कोई भी",boys:"लड़के",girls:"लड़कियाँ",coed:"सह-शिक्षा / कोई भी",budget:"अधिकतम बजट / महीना",anyBudget:"कोई भी बजट",sort:"क्रम",sortNew:"नए पहले",sortLow:"किराया: कम से ज़्यादा",sortHigh:"किराया: ज़्यादा से कम",favOnlyLabel:"पसंदीदा",favOnly:"★ केवल सहेजे हुए",
+results:"{n} लिस्टिंग मिलीं",noResults:"इन फ़िल्टर से कोई लिस्टिंग नहीं मिली।",noResultsSub:"बजट बढ़ाकर देखें या खोज साफ़ करें।",
+sample:"नमूना / डेमो",yourListing:"आपकी लिस्टिंग",perMonth:"/ महीना",deposit:"जमा राशि",contact:"ऐप से संपर्क करें",contactNote:"डेमो: संपर्क छिपा है (•• •••• ••••)। असली ऐप में आप सुरक्षित रूप से ऐप के अंदर चैट करेंगे — अपना नंबर सार्वजनिक रूप से कभी न दें।",save:"☆ सहेजें",saved:"★ सहेजा गया",del:"हटाएँ",msgSaved:"पसंदीदा में सहेजा गया ★",msgRemoved:"पसंदीदा से हटाया गया",msgDeleted:"हटाया गया।",msgCleared:"इस डिवाइस पर आपका सारा डेटा साफ़ हो गया।",
+am_wifi:"Wi-Fi",am_food:"खाना शामिल",am_ac:"AC",am_laundry:"कपड़े धुलाई",am_gym:"जिम",am_parking:"पार्किंग",am_furnished:"फर्निश्ड",am_backup:"बिजली बैकअप",
+matchTitle:"रूममेट मैच क्विज़",matchSub:"5 छोटे सवालों के जवाब दें। हम आपकी तुलना नमूना रूममेट प्रोफ़ाइल से करके मैच % दिखाते हैं — ये डेमो प्रोफ़ाइल हैं, असली लोग नहीं।",
+qSleep:"सोने का समय?",sEarly:"जल्दी उठने वाले",sLate:"रात को जागने वाले",sFlex:"लचीला",qClean:"सफ़ाई?",cTidy:"बहुत साफ़-सुथरा",cMod:"मध्यम",cRelax:"आराम से",qBudget:"मासिक बजट?",bLow:"₹7 हज़ार से कम",bMid:"₹7–₹12 हज़ार",bHigh:"₹12 हज़ार+",qFood:"खाने की पसंद?",fVeg:"शाकाहारी",fNon:"मांसाहारी ठीक है",fAny:"सब चलता है",qVibe:"पढ़ाई / सामाजिक माहौल?",vStudy:"पढ़ाई पहले",vSocial:"मिलनसार",vBal:"संतुलित",
+findMatch:"मेरा मैच % देखें",matchResult:"आपके नमूना मैच",sampleProfile:"नमूना प्रोफ़ाइल",matchNote:"केवल डेमो — ये नमूना प्रोफ़ाइल हैं जो दिखाते हैं कि मैचिंग कैसे काम करती है, असली लोग नहीं।",
+splitTitle:"किराया व खर्च बँटवारा",splitSub:"किराया, जमा, राशन या पिज़्ज़ा — बराबर बाँटें और Pending / Settled याद रखें। केवल इसी ब्राउज़र में सहेजा जाता है।",
+splitName:"यह बँटवारा किसके लिए है?",splitNamePh:"जैसे अगस्त किराया + Wi-Fi",total:"कुल राशि (₹)",names:"नाम, अल्पविराम से अलग करें",namesPh:"जैसे आरव, मीरा, कबीर",createSplit:"बँटवारा बनाएँ",perPerson:"प्रति व्यक्ति",people:"लोग",pending:"बाकी है",settled:"चुकता",markSettled:"चुकता करें",markPending:"बाकी करें",noSplits:"अभी कोई बँटवारा नहीं।",noSplitsSub:"आपका पहला बँटवारा प्रति व्यक्ति राशि के साथ यहाँ दिखेगा।",splitCreated:"बँटवारा बन गया — प्रति व्यक्ति {amt}।",
+addTitle:"अपनी लिस्टिंग जोड़ें",addSub:"खाली कमरा या PG बेड देना है? यहाँ जोड़ें — यह केवल इसी ब्राउज़र में सहेजा जाता है, इसलिए केवल आप इस डिवाइस पर देखेंगे। आधार, बैंक विवरण या पूरा पता कभी न दें।",
+fTitle:"लिस्टिंग शीर्षक",fTitlePh:"जैसे कॉलेज के पास 2-शेयरिंग PG में 1 बेड",fCity:"शहर",fArea:"इलाका (पूरा पता नहीं)",fAreaPh:"जैसे खारघर, सेक्टर 12",fRent:"किराया / महीना (₹)",fType:"प्रकार",fGender:"लिंग पसंद",fDesc:"छोटा विवरण",fDescPh:"फर्निश्ड, खाना शामिल, स्टेशन से 5 मिनट…",addBtn:"लिस्टिंग जोड़ें",added:"लिस्टिंग जुड़ गई — खोजें में और नीचे देखें।",myListings:"इस डिवाइस पर आपकी लिस्टिंग",noMine:"आपने अभी कोई लिस्टिंग नहीं जोड़ी।",clearData:"इस डिवाइस का मेरा सारा डेटा साफ़ करें (PIN)",
+safetyTitle:"सुरक्षा चेकलिस्ट",safetySub:"किसी को एक रुपया देने से पहले यह जाँच लें। जैसे-जैसे सत्यापित करें, हर बिंदु पर टैप करें।",safeProgress:"{total} में से {done} सत्यापित",
+s1t:"पहले खुद जाकर देखें",s1d:"कमरा, पानी, रोशनी और इलाका खुद देखें। केवल फ़ोटो देखकर कभी भुगतान न करें।",
+s2t:"मालिक / मैनेजर सत्यापित करें",s2d:"पूछें कि जगह का मालिक कौन है और पहचान + स्वामित्व या किराया समझौता खुद देखें। अपना आधार या बैंक विवरण अजनबियों को न भेजें।",
+s3t:"लिखित समझौता",s3d:"रहने से पहले किराया, जमा, नोटिस अवधि और नियम लिखित में लें।",
+s4t:"जमा राशि की रसीद",s4d:"जहाँ संभव हो UPI/बैंक से भुगतान करें और जमा व पहले किराए की हस्ताक्षरित रसीद ज़रूर लें। बड़ी नकद राशि से बचें।",
+s5t:"कुल खर्च जाँचें",s5d:"खाना, बिजली, Wi-Fi, रखरखाव और लॉक-इन शुल्क पक्का करें — बताया किराया ही पूरा खर्च नहीं होता।",
+s6t:"अपनी समझ पर भरोसा करें",s6d:"तुरंत भुगतान का दबाव, इलाके से बहुत कम दाम, या देखने से मना करना खतरे के संकेत हैं। वहाँ से हट जाएँ।",
+pinTitle:"मालिक PIN आवश्यक",pinSub:"लिस्टिंग हटाने या डेटा साफ़ करने के लिए डेमो मालिक PIN चाहिए। डेमो PIN: 1234 (हैश जाँच, बार-बार गलत प्रयास पर लॉक)।",pinLabel:"PIN डालें",unlock:"खोलें",cancel:"रद्द करें",pinWrong:"गलत PIN। लॉक होने से पहले {n} प्रयास बाकी।",pinLocked:"बहुत गलत प्रयासों के बाद लॉक हो गया। {s} सेकंड में फिर कोशिश करें।",pinOk:"PIN स्वीकार हुआ।",
+rateLimit:"धीरे करें — बहुत अधिक सबमिशन। कुछ सेकंड रुककर फिर कोशिश करें।",fillAll:"कृपया सभी फ़ील्ड ठीक से भरें।",invalidRent:"किराया ₹1,000 से ₹2,00,000 के बीच होना चाहिए।",invalidSplit:"सही राशि और कम से कम 2 नाम डालें।",
+footer:"RoomieRadar Public विचार देखने के लिए एक डेमो है। नमूना लिस्टिंग और प्रोफ़ाइल असली प्रस्ताव नहीं हैं। हमेशा खुद जाकर सत्यापित करें, लिखित समझौता करें, और आधार, OTP या बैंक विवरण अजनबियों को कभी न दें।"},
+hg:{langLabel:"Language",banner:"Public demo version hai",bannerSub:"Tumhara data sirf isi browser mein rehta hai (localStorage). Koi shared database nahi hai, aur seeded listings sirf explore karne ke liye sample/demo hain — real available rooms nahi.",installHint:"Tip: browser menu → “Add to Home Screen” se RoomieRadar ko app jaisa rakho. Koi APK claim nahi hai.",installBtn:"App install karo",
+tabExplore:"Explore",tabMatch:"Match",tabSplit:"Split",tabAdd:"Listing add karo",tabSafety:"Safety",
+heroTitle1:"Apna room dhundo.",heroTitle2:"Apne log dhundo.",heroSub:"Students aur young workers ke liye PG, shared rooms aur flats — sample listings explore karo, favourites save karo, roommate vibe match karo, aur rent bina awkward maths ke split karo.",
+statListings:"listings explore karne ko",statCities:"cities",statSaved:"tumne save kiye",
+search:"Area ya keyword search karo",searchPh:"jaise Kharghar, station ke paas…",city:"City",allCities:"Saari cities",type:"Type",allTypes:"Saare types",pg:"PG",shared:"Shared room",flat:"Flat",gender:"Gender preference",anyGender:"Koi bhi",boys:"Boys",girls:"Girls",coed:"Co-ed / koi bhi",budget:"Max budget / month",anyBudget:"Koi bhi budget",sort:"Sort",sortNew:"Newest pehle",sortLow:"Rent: kam se zyada",sortHigh:"Rent: zyada se kam",favOnlyLabel:"Favourites",favOnly:"★ Sirf saved",
+results:"{n} listing(s) mili",noResults:"In filters se koi listing nahi mili.",noResultsSub:"Budget badha ke dekho ya search clear karo.",
+sample:"SAMPLE / DEMO",yourListing:"TUMHARI LISTING",perMonth:"/ month",deposit:"Deposit",contact:"App se contact karo",contactNote:"Demo: contact masked hai (•• •••• ••••). Real app mein tum app ke andar safely chat karoge — apna number publicly kabhi mat do.",save:"☆ Save",saved:"★ Saved",del:"Delete",msgSaved:"Favourites mein save ho gaya ★",msgRemoved:"Favourites se hataya gaya",msgDeleted:"Delete ho gaya.",msgCleared:"Is device par tumhara saara data clear ho gaya.",
+am_wifi:"Wi-Fi",am_food:"Food incl.",am_ac:"AC",am_laundry:"Laundry",am_gym:"Gym",am_parking:"Parking",am_furnished:"Furnished",am_backup:"Power backup",
+matchTitle:"Roommate match quiz",matchSub:"5 quick vibe questions ke jawab do. Hum tumhe sample roommate profiles se compare karke match % dikhate hain — demo profiles hain, real log nahi.",
+qSleep:"Sleep schedule?",sEarly:"Early bird",sLate:"Night owl",sFlex:"Flexible",qClean:"Cleanliness?",cTidy:"Bahut tidy",cMod:"Moderate",cRelax:"Relaxed",qBudget:"Monthly budget vibe?",bLow:"₹7k se kam",bMid:"₹7k–₹12k",bHigh:"₹12k+",qFood:"Food preference?",fVeg:"Veg",fNon:"Non-veg ok",fAny:"Sab chalta hai",qVibe:"Study / social vibe?",vStudy:"Study-first",vSocial:"Social butterfly",vBal:"Balanced",
+findMatch:"Mera match % dekho",matchResult:"Tumhare sample matches",sampleProfile:"Sample profile",matchNote:"Sirf demo — ye sample profiles hain jo dikhate hain matching kaise kaam karti hai, real log nahi.",
+splitTitle:"Rent & expense split",splitSub:"Rent, deposit, groceries ya pizza night add karo. Hum equally divide karte hain aur Pending / Settled yaad rakhte hain — sirf isi browser mein saved.",
+splitName:"Ye split kis ke liye hai?",splitNamePh:"jaise August rent + Wi-Fi",total:"Total amount (₹)",names:"Names, comma se alag karo",namesPh:"jaise Aarav, Meera, Kabir",createSplit:"Split banao",perPerson:"per person",people:"log",pending:"Pending",settled:"Settled",markSettled:"Settled mark karo",markPending:"Pending mark karo",noSplits:"Abhi koi split nahi.",noSplitsSub:"Tumhara pehla split per-person amount ke saath yahan dikhega.",splitCreated:"Split ban gaya — per person {amt}.",
+addTitle:"Apni listing add karo",addSub:"Spare room ya PG bed list karna hai? Yahan add karo — ye sirf isi browser mein save hota hai, isliye sirf tum is device par dekhoge. Aadhaar, bank details ya full address kabhi mat do.",
+fTitle:"Listing title",fTitlePh:"jaise college ke paas 2-sharing PG mein 1 bed",fCity:"City",fArea:"Area (full address nahi)",fAreaPh:"jaise Kharghar, Sector 12",fRent:"Rent / month (₹)",fType:"Type",fGender:"Gender preference",fDesc:"Short description",fDescPh:"Furnished, food included, station se 5 min…",addBtn:"Listing add karo",added:"Listing add ho gayi — Explore mein aur neeche dekho.",myListings:"Is device par tumhari listings",noMine:"Tumne abhi koi listing add nahi ki.",clearData:"Is device ka mera saara data clear karo (PIN)",
+safetyTitle:"Safety checklist",safetySub:"Kisi ko ek rupya dene se pehle ye check kar lo. Jaise-jaise verify karo, har item tap karo.",safeProgress:"{total} mein se {done} verified",
+s1t:"Pehle khud jaake dekho",s1d:"Room, paani, light aur area khud dekho. Sirf photos dekh ke kabhi pay mat karo.",
+s2t:"Owner / manager verify karo",s2d:"Pucho jagah ka owner kaun hai aur ID + ownership ya rent agreement khud dekho. Apna Aadhaar ya bank details strangers ko mat bhejo.",
+s3t:"Written agreement",s3d:"Move-in se pehle rent, deposit, notice period aur rules writing mein lo.",
+s4t:"Deposit receipt",s4d:"Jahan possible ho UPI/bank se pay karo aur deposit + pehle rent ki signed receipt zaroor lo. Bade cash payments se bacho.",
+s5t:"Total cost check karo",s5d:"Food, electricity, Wi-Fi, maintenance aur lock-in charges confirm karo — headline rent hi poora cost nahi hota.",
+s6t:"Apni gut feeling suno",s6d:"Turant pay karne ka pressure, area se bahut kam price, ya visit se mana karna red flags hain. Wahan se hat jao.",
+pinTitle:"Owner PIN chahiye",pinSub:"Listings delete karne ya data clear karne ke liye demo owner PIN chahiye. Demo PIN: 1234 (hashed check, baar-baar galat try par lock).",pinLabel:"PIN daalo",unlock:"Unlock",cancel:"Cancel",pinWrong:"Galat PIN. Lock hone se pehle {n} try baaki.",pinLocked:"Bahut galat tries ke baad lock ho gaya. {s}s mein phir try karo.",pinOk:"PIN accept ho gaya.",
+rateLimit:"Slow karo — bahut zyada submissions. Kuch seconds ruk ke phir try karo.",fillAll:"Please saare fields theek se bharo.",invalidRent:"Rent ₹1,000 se ₹2,00,000 ke beech hona chahiye.",invalidSplit:"Valid amount aur kam se kam 2 names daalo.",
+footer:"RoomieRadar Public ideas explore karne ka demo hai. Sample listings aur profiles real offers nahi hain. Hamesha khud verify karo, written agreement karo, aur Aadhaar, OTP ya bank details strangers ko kabhi mat do."},
+mr:{langLabel:"भाषा",banner:"सार्वजनिक डेमो आवृत्ती",bannerSub:"तुमचा डेटा फक्त याच ब्राउझरमध्ये राहतो (localStorage). कोणताही सामायिक डेटाबेस नाही, आणि दिलेल्या लिस्टिंग फक्त पाहण्यासाठी नमुना/डेमो आहेत — खऱ्या उपलब्ध खोल्या नाहीत.",installHint:"टीप: ब्राउझर मेनू → “होम स्क्रीनवर जोडा” ने RoomieRadar अॅपसारखे ठेवा. कोणताही APK असल्याचा दावा नाही.",installBtn:"अॅप इंस्टॉल करा",
+tabExplore:"शोधा",tabMatch:"मॅच",tabSplit:"वाटणी",tabAdd:"लिस्टिंग जोडा",tabSafety:"सुरक्षितता",
+heroTitle1:"तुमची खोली शोधा.",heroTitle2:"तुमची माणसं शोधा.",heroSub:"भारतभरातील विद्यार्थी आणि तरुण कर्मचाऱ्यांसाठी PG, सामायिक खोल्या आणि फ्लॅट — नमुना लिस्टिंग पाहा, आवडते जतन करा, रूममेट मॅच करा आणि भाडं झंझटशिवाय वाटा.",
+statListings:"पाहण्यासाठी लिस्टिंग",statCities:"शहरं",statSaved:"तुम्ही जतन केलेले",
+search:"परिसर किंवा शब्द शोधा",searchPh:"उदा. खारघर, स्टेशनजवळ…",city:"शहर",allCities:"सर्व शहरं",type:"प्रकार",allTypes:"सर्व प्रकार",pg:"PG",shared:"सामायिक खोली",flat:"फ्लॅट",gender:"लिंग प्राधान्य",anyGender:"कोणतेही",boys:"मुलं",girls:"मुली",coed:"सह-शिक्षण / कोणीही",budget:"कमाल बजेट / महिना",anyBudget:"कोणतेही बजेट",sort:"क्रम",sortNew:"नवीन आधी",sortLow:"भाडं: कमी ते जास्त",sortHigh:"भाडं: जास्त ते कमी",favOnlyLabel:"आवडते",favOnly:"★ फक्त जतन केलेले",
+results:"{n} लिस्टिंग सापडल्या",noResults:"या फिल्टरशी कोणतीही लिस्टिंग जुळत नाही.",noResultsSub:"बजेट वाढवून पाहा किंवा शोध साफ करा.",
+sample:"नमुना / डेमो",yourListing:"तुमची लिस्टिंग",perMonth:"/ महिना",deposit:"ठेव रक्कम",contact:"अॅपमधून संपर्क करा",contactNote:"डेमो: संपर्क लपवलेला आहे (•• •••• ••••). खऱ्या अॅपमध्ये तुम्ही अॅपमध्येच सुरक्षित चॅट कराल — तुमचा नंबर सार्वजनिकरित्या कधीही देऊ नका.",save:"☆ जतन करा",saved:"★ जतन केले",del:"हटवा",msgSaved:"आवडत्यांमध्ये जतन केले ★",msgRemoved:"आवडत्यांमधून हटवले",msgDeleted:"हटवले.",msgCleared:"या डिव्हाइसवरील तुमचा सर्व डेटा साफ झाला.",
+am_wifi:"Wi-Fi",am_food:"जेवण समाविष्ट",am_ac:"AC",am_laundry:"कपडे धुलाई",am_gym:"जिम",am_parking:"पार्किंग",am_furnished:"फर्निश्ड",am_backup:"वीज बॅकअप",
+matchTitle:"रूममेट मॅच क्विझ",matchSub:"5 लहान प्रश्नांची उत्तरं द्या. आम्ही तुमची तुलना नमुना रूममेट प्रोफाइलशी करून मॅच % दाखवतो — ही डेमो प्रोफाइल आहेत, खरी माणसं नाहीत.",
+qSleep:"झोपेचं वेळापत्रक?",sEarly:"लवकर उठणारे",sLate:"रात्री जागणारे",sFlex:"लवचिक",qClean:"स्वच्छता?",cTidy:"खूप नीटनेटकं",cMod:"मध्यम",cRelax:"निवांत",qBudget:"मासिक बजेट?",bLow:"₹7 हजारांपेक्षा कमी",bMid:"₹7–₹12 हजार",bHigh:"₹12 हजार+",qFood:"जेवणाची पसंती?",fVeg:"शाकाहारी",fNon:"मांसाहारी चालेल",fAny:"सगळं चालतं",qVibe:"अभ्यास / सामाजिक वातावरण?",vStudy:"अभ्यास आधी",vSocial:"मिळूनमिसळून",vBal:"संतुलित",
+findMatch:"माझा मॅच % पाहा",matchResult:"तुमचे नमुना मॅच",sampleProfile:"नमुना प्रोफाइल",matchNote:"फक्त डेमो — ही नमुना प्रोफाइल आहेत जी मॅचिंग कसं काम करतं ते दाखवतात, खरी माणसं नाहीत.",
+splitTitle:"भाडं व खर्च वाटणी",splitSub:"भाडं, ठेव, किराणा किंवा पिझ्झा — समान वाटा आणि Pending / Settled लक्षात ठेवा. फक्त याच ब्राउझरमध्ये जतन होतं.",
+splitName:"ही वाटणी कशासाठी आहे?",splitNamePh:"उदा. ऑगस्ट भाडं + Wi-Fi",total:"एकूण रक्कम (₹)",names:"नावं, स्वल्पविरामाने वेगळी करा",namesPh:"उदा. आरव, मीरा, कबीर",createSplit:"वाटणी तयार करा",perPerson:"प्रति व्यक्ती",people:"लोक",pending:"बाकी आहे",settled:"चुकतं",markSettled:"चुकतं करा",markPending:"बाकी करा",noSplits:"अजून कोणतीही वाटणी नाही.",noSplitsSub:"तुमची पहिली वाटणी प्रति व्यक्ती रकमेसह इथे दिसेल.",splitCreated:"वाटणी तयार झाली — प्रति व्यक्ती {amt}.",
+addTitle:"तुमची लिस्टिंग जोडा",addSub:"मोकळी खोली किंवा PG बेड द्यायचा आहे? इथे जोडा — हे फक्त याच ब्राउझरमध्ये जतन होतं, म्हणून फक्त तुम्ही या डिव्हाइसवर पाहाल. आधार, बँक तपशील किंवा पूर्ण पत्ता कधीही देऊ नका.",
+fTitle:"लिस्टिंग शीर्षक",fTitlePh:"उदा. कॉलेजजवळ 2-शेअरिंग PG मध्ये 1 बेड",fCity:"शहर",fArea:"परिसर (पूर्ण पत्ता नाही)",fAreaPh:"उदा. खारघर, सेक्टर 12",fRent:"भाडं / महिना (₹)",fType:"प्रकार",fGender:"लिंग प्राधान्य",fDesc:"लहान वर्णन",fDescPh:"फर्निश्ड, जेवण समाविष्ट, स्टेशनपासून 5 मिनिटं…",addBtn:"लिस्टिंग जोडा",added:"लिस्टिंग जोडली — शोधामध्ये आणि खाली पाहा.",myListings:"या डिव्हाइसवरील तुमच्या लिस्टिंग",noMine:"तुम्ही अजून कोणतीही लिस्टिंग जोडलेली नाही.",clearData:"या डिव्हाइसवरील माझा सर्व डेटा साफ करा (PIN)",
+safetyTitle:"सुरक्षितता चेकलिस्ट",safetySub:"कोणाला एक रुपया देण्याआधी हे तपासा. जसं पडताळाल तसं प्रत्येक मुद्द्यावर टॅप करा.",safeProgress:"{total} पैकी {done} पडताळले",
+s1t:"आधी स्वतः जाऊन पाहा",s1d:"खोली, पाणी, प्रकाश आणि परिसर स्वतः पाहा. फक्त फोटो पाहून कधीही पैसे देऊ नका.",
+s2t:"मालक / मॅनेजर पडताळा",s2d:"जागेचा मालक कोण आहे ते विचारा आणि ओळख + मालकी किंवा भाडेकरार स्वतः पाहा. तुमचा आधार किंवा बँक तपशील अनोळखी लोकांना पाठवू नका.",
+s3t:"लेखी करार",s3d:"राहायला जाण्याआधी भाडं, ठेव, नोटीस कालावधी आणि नियम लेखी घ्या.",
+s4t:"ठेव रकमेची पावती",s4d:"जिथे शक्य तिथे UPI/बँकेने पैसे द्या आणि ठेव व पहिल्या भाड्याची सहीची पावती नक्की घ्या. मोठ्या रोख रकमेपासून दूर राहा.",
+s5t:"एकूण खर्च तपासा",s5d:"जेवण, वीज, Wi-Fi, देखभाल आणि लॉक-इन शुल्क नक्की करा — सांगितलेलं भाडं हाच पूर्ण खर्च नसतो.",
+s6t:"तुमच्या मनाचं ऐका",s6d:"लगेच पैसे देण्याचा दबाव, परिसरापेक्षा खूप कमी किंमत, किंवा पाहायला नकार हे धोक्याचे संकेत आहेत. तिथून निघून जा.",
+pinTitle:"मालक PIN आवश्यक",pinSub:"लिस्टिंग हटवण्यासाठी किंवा डेटा साफ करण्यासाठी डेमो मालक PIN हवा. डेमो PIN: 1234 (हॅश तपासणी, वारंवार चुकीच्या प्रयत्नांवर लॉक).",pinLabel:"PIN टाका",unlock:"उघडा",cancel:"रद्द करा",pinWrong:"चुकीचा PIN. लॉक होण्याआधी {n} प्रयत्न बाकी.",pinLocked:"खूप चुकीच्या प्रयत्नांनंतर लॉक झालं. {s} सेकंदांत पुन्हा प्रयत्न करा.",pinOk:"PIN स्वीकारला.",
+rateLimit:"हळू करा — खूप जास्त सबमिशन. काही सेकंद थांबून पुन्हा प्रयत्न करा.",fillAll:"कृपया सर्व फील्ड नीट भरा.",invalidRent:"भाडं ₹1,000 ते ₹2,00,000 दरम्यान हवं.",invalidSplit:"योग्य रक्कम आणि किमान 2 नावं टाका.",
+footer:"RoomieRadar Public कल्पना पाहण्यासाठीचा डेमो आहे. नमुना लिस्टिंग आणि प्रोफाइल खऱ्या ऑफर नाहीत. नेहमी स्वतः पडताळा, लेखी करार करा, आणि आधार, OTP किंवा बँक तपशील अनोळखी लोकांना कधीही देऊ नका."}
+};
+
+/* ---------- sample data (demo only) ---------- */
+var CITIES=["Mumbai","Pune","Bengaluru","Delhi","Hyderabad","Navi Mumbai"];
+var SAMPLE=[
+{id:"s1",title:"2-sharing PG near Kharghar station",city:"Navi Mumbai",area:"Kharghar, Sector 12",rent:7500,deposit:15000,type:"pg",gender:"boys",amen:["wifi","food","laundry","furnished"],desc:"Sample: study desk, home-style food, 5 min walk to station & college bus stop.",ts:9},
+{id:"s2",title:"Girls PG with meals, Andheri West",city:"Mumbai",area:"Andheri West, Veera Desai Rd",rent:12500,deposit:25000,type:"pg",gender:"girls",amen:["wifi","food","ac","backup"],desc:"Sample: 3-sharing AC rooms, warden on site, metro nearby.",ts:8},
+{id:"s3",title:"1 bed in 3BHK shared flat, Hinjewadi",city:"Pune",area:"Hinjewadi Phase 2",rent:6800,deposit:13600,type:"shared",gender:"coed",amen:["wifi","furnished","parking","gym"],desc:"Sample: society flat, cook + maid split extra, IT park shuttle outside.",ts:7},
+{id:"s4",title:"Studio flat for young workers, Koramangala",city:"Bengaluru",area:"Koramangala 5th Block",rent:16500,deposit:50000,type:"flat",gender:"coed",amen:["wifi","ac","furnished","backup"],desc:"Sample: semi-furnished studio, cafes downstairs, ideal for 1–2 people.",ts:6},
+{id:"s5",title:"Budget shared room, Laxmi Nagar",city:"Delhi",area:"Laxmi Nagar, near metro",rent:5200,deposit:5200,type:"shared",gender:"boys",amen:["wifi","furnished"],desc:"Sample: 2-sharing room for exam aspirants, library lane nearby.",ts:5},
+{id:"s6",title:"Girls 2-sharing PG, Madhapur",city:"Hyderabad",area:"Madhapur, Cyber Towers side",rent:9000,deposit:18000,type:"pg",gender:"girls",amen:["wifi","food","laundry","ac"],desc:"Sample: meals + laundry included, biometric entry, HITEC City 10 min.",ts:4},
+{id:"s7",title:"2BHK flat to share, Koregaon Park",city:"Pune",area:"Koregaon Park, Lane 6",rent:11000,deposit:30000,type:"flat",gender:"coed",amen:["wifi","furnished","parking","backup"],desc:"Sample: one room free in a calm 2BHK, balcony, society gym.",ts:3},
+{id:"s8",title:"Single-occupancy PG room, HSR Layout",city:"Bengaluru",area:"HSR Sector 1",rent:13500,deposit:27000,type:"pg",gender:"coed",amen:["wifi","food","ac","gym","laundry"],desc:"Sample: private room + attached washroom, meals optional.",ts:2},
+{id:"s9",title:"Shared room near Belapur CBD",city:"Navi Mumbai",area:"CBD Belapur, Sector 11",rent:6000,deposit:12000,type:"shared",gender:"girls",amen:["wifi","furnished","backup"],desc:"Sample: 2-sharing in a family building, station 7 min, calm lane.",ts:1}
+];
+var ROOMIES=[
+{name:"Aarav (sample)",city:"Pune",sleep:"late",clean:"mod",budget:"mid",food:"any",vibe:"bal"},
+{name:"Meera (sample)",city:"Mumbai",sleep:"early",clean:"tidy",budget:"mid",food:"veg",vibe:"study"},
+{name:"Kabir (sample)",city:"Bengaluru",sleep:"late",clean:"relax",budget:"low",food:"non",vibe:"social"},
+{name:"Sana (sample)",city:"Hyderabad",sleep:"flex",clean:"tidy",budget:"high",food:"any",vibe:"bal"}
+];
+var QUIZ=[
+{key:"sleep",q:"qSleep",opts:[["early","sEarly"],["late","sLate"],["flex","sFlex"]]},
+{key:"clean",q:"qClean",opts:[["tidy","cTidy"],["mod","cMod"],["relax","cRelax"]]},
+{key:"budget",q:"qBudget",opts:[["low","bLow"],["mid","bMid"],["high","bHigh"]]},
+{key:"food",q:"qFood",opts:[["veg","fVeg"],["non","fNon"],["any","fAny"]]},
+{key:"vibe",q:"qVibe",opts:[["study","vStudy"],["social","vSocial"],["bal","vBal"]]}
+];
+var TABS=[["explore","tabExplore"],["match","tabMatch"],["split","tabSplit"],["add","tabAdd"],["safety","tabSafety"]];
+
+/* ---------- state / storage ---------- */
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+var lang=store("rr_lang")||"en"; if(!I18N[lang])lang="en";
+var favs=store("rr_favs")||[], myListings=store("rr_my")||[], splits=store("rr_splits")||[];
+var favOnly=false, safeDone={}, submitTimes=[];
+function t(k,vars){var s=(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;if(vars)for(var v in vars)s=s.split("{"+v+"}").join(vars[v]);return s}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function clean(s,max){return String(s||"").replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,max)}
+function inr(n){return "₹"+Number(n).toLocaleString("en-IN")}
+function $(id){return document.getElementById(id)}
+var toastTimer=null;
+function toast(msg){var el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("show")},3200)}
+function rateLimited(){var now=Date.now();submitTimes=submitTimes.filter(function(x){return now-x<60000});
+  if(submitTimes.length>=5||(submitTimes.length&&now-submitTimes[submitTimes.length-1]<700))return true;
+  submitTimes.push(now);return false}
+
+/* ---------- rendering ---------- */
+function allListings(){return myListings.concat(SAMPLE)}
+function houseSVG(){return '<svg class="house" width="72" height="58" viewBox="0 0 72 58" aria-hidden="true"><path d="M8 30 L36 8 L64 30" fill="none" stroke="#23201B" stroke-width="4" stroke-linecap="round"/><path d="M16 28 V52 H56 V28" fill="#FFFDF6" stroke="#23201B" stroke-width="3.5"/><rect x="30" y="38" width="12" height="14" fill="#2545A8" stroke="#23201B" stroke-width="2.5"/><circle cx="52" cy="16" r="5" fill="#FACC15" stroke="#23201B" stroke-width="2.5"/></svg>'}
+function listingCard(l,idx,showDelete){
+  var isFav=favs.indexOf(l.id)>-1;
+  var amen=(l.amen||[]).map(function(a){return "<span>"+esc(t("am_"+a))+"</span>"}).join("");
+  return '<article class="card listing"><div class="lhead tint'+((idx%6)+1)+'"><div>'
+    +'<span class="tag '+(l.mine?"mine":"demo")+'">'+esc(l.mine?t("yourListing"):t("sample"))+'</span>'
+    +'<span class="tag">'+esc(t(l.type))+'</span><span class="tag">'+esc(t(l.gender))+'</span></div>'+houseSVG()+'</div>'
+    +'<div class="lbody"><h3>'+esc(l.title)+'</h3>'
+    +'<div class="meta">'+esc(l.area)+' · '+esc(l.city)+'</div>'
+    +'<div class="rent">'+inr(l.rent)+' <small>'+esc(t("perMonth"))+(l.deposit?' · '+esc(t("deposit"))+" "+inr(l.deposit):"")+'</small></div>'
+    +(l.desc?'<p style="margin:0;color:var(--muted)">'+esc(l.desc)+'</p>':"")
+    +(amen?'<div class="amen">'+amen+'</div>':"")
+    +'<div class="lfoot"><button class="btn small favbtn" data-fav="'+esc(l.id)+'" aria-pressed="'+isFav+'">'+esc(isFav?t("saved"):t("save"))+'</button>'
+    +'<button class="btn small blue" data-contact="1">'+esc(t("contact"))+'</button>'
+    +(showDelete?'<button class="btn small danger" data-del="'+esc(l.id)+'">'+esc(t("del"))+'</button>':"")
+    +'</div></div></article>';
+}
+function renderListings(){
+  var q=clean($("fSearch").value,60).toLowerCase(),city=$("fCity").value,type=$("fType").value,
+      gen=$("fGender").value,bud=Number($("fBudget").value||0),sort=$("fSort").value;
+  var list=allListings().filter(function(l){
+    if(favOnly&&favs.indexOf(l.id)<0)return false;
+    if(city&&l.city!==city)return false;
+    if(type&&l.type!==type)return false;
+    if(gen&&l.gender!==gen&&l.gender!=="coed")return false;
+    if(gen==="coed"&&l.gender!=="coed")return false;
+    if(bud&&l.rent>bud)return false;
+    if(q&&(l.title+" "+l.area+" "+l.city+" "+(l.desc||"")).toLowerCase().indexOf(q)<0)return false;
+    return true});
+  list.sort(function(a,b){return sort==="low"?a.rent-b.rent:sort==="high"?b.rent-a.rent:(b.ts||0)-(a.ts||0)});
+  $("listingGrid").innerHTML=list.map(function(l,i){return listingCard(l,i,false)}).join("");
+  $("noResults").hidden=list.length>0;
+  $("resultCount").textContent=t("results",{n:list.length});
+  $("statListings").textContent=allListings().length;
+  $("statCities").textContent=CITIES.length;
+  $("statSaved").textContent=favs.length;
+  $("myGrid").innerHTML=myListings.map(function(l,i){return listingCard(l,i,true)}).join("");
+  $("noMine").hidden=myListings.length>0;
+}
+function renderQuiz(){
+  $("quizForm").innerHTML=QUIZ.map(function(q,qi){
+    return '<div class="card q"><h3>'+(qi+1)+". "+esc(t(q.q))+'</h3><div class="pills">'
+      +q.opts.map(function(o,oi){return '<label><input type="radio" name="q_'+q.key+'" value="'+o[0]+'"'+(oi===1?" checked":"")
+        +'><span class="pill">'+esc(t(o[1]))+'</span></label>'}).join("")+"</div></div>"}).join("");
+}
+function renderSplits(){
+  $("noSplits").style.display=splits.length?"none":"block";
+  $("splitList").innerHTML=splits.map(function(s){
+    var per=s.total/s.names.length;
+    return '<div class="card splititem"><div class="top"><h3 style="flex:1;min-width:160px">'+esc(s.name)+'</h3>'
+      +'<span class="status '+s.status+'">'+esc(t(s.status))+'</span></div>'
+      +'<p class="meta" style="margin:8px 0">'+inr(s.total)+' · '+s.names.length+" "+esc(t("people"))+" · <b>"+inr(Math.round(per))+" "+esc(t("perPerson"))+"</b><br>"+esc(s.names.join(", "))+'</p>'
+      +'<div class="lfoot"><button class="btn small" data-settle="'+esc(s.id)+'">'+esc(s.status==="pending"?t("markSettled"):t("markPending"))+'</button>'
+      +'<button class="btn small danger" data-delsplit="'+esc(s.id)+'">'+esc(t("del"))+'</button></div></div>'}).join("");
+}
+function renderSafety(){
+  var html="",done=0;
+  for(var i=1;i<=6;i++){var d=!!safeDone[i];if(d)done++;
+    html+='<li class="card '+(d?"done":"")+'"><button type="button" class="tick" data-safe="'+i+'" aria-pressed="'+d+'" aria-label="'+esc(t("s"+i+"t"))+'">'+(d?"✓":i)+'</button>'
+      +'<div><h3>'+esc(t("s"+i+"t"))+'</h3><p>'+esc(t("s"+i+"d"))+'</p></div></li>'}
+  $("safeList").innerHTML=html;
+  $("safeProgress").textContent=t("safeProgress",{done:done,total:6});
+}
+function renderTabs(){
+  var html=TABS.map(function(x){return '<button class="tabbtn" role="tab" data-view="'+x[0]+'" aria-selected="'+(x[0]==="explore")+'">'+esc(t(x[1]))+'</button>'}).join("");
+  $("topTabs").innerHTML=html;$("bottomTabs").innerHTML=html;
+}
+function fillCities(){
+  var cur=$("fCity").value;
+  $("fCity").innerHTML='<option value="">'+esc(t("allCities"))+"</option>"+CITIES.map(function(c){return '<option>'+esc(c)+"</option>"}).join("");
+  $("fCity").value=cur;
+  var curA=$("aCity").value;
+  $("aCity").innerHTML=CITIES.map(function(c){return '<option>'+esc(c)+"</option>"}).join("");
+  if(curA)$("aCity").value=curA;
+}
+function applyLang(){
+  document.documentElement.lang=lang==="hi"?"hi":lang==="mr"?"mr":"en";
+  document.querySelectorAll("[data-i18n]").forEach(function(el){el.textContent=t(el.getAttribute("data-i18n"))});
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){el.placeholder=t(el.getAttribute("data-i18n-ph"))});
+  $("langSel").value=lang;
+  var active=document.querySelector(".view.on").id.replace("view-","");
+  renderTabs();fillCities();renderListings();renderQuiz();renderSplits();renderSafety();
+  showView(active);
+}
+function showView(v){
+  document.querySelectorAll(".view").forEach(function(s){s.classList.toggle("on",s.id==="view-"+v)});
+  document.querySelectorAll("[data-view]").forEach(function(b){b.setAttribute("aria-selected",b.getAttribute("data-view")===v?"true":"false")});
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ---------- PIN gate (demo PIN 1234, SHA-256 hashed) ---------- */
+var PIN_HASH="03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4";
+var pendingAction=null;
+function pinState(){return store("rr_pin")||{fails:0,until:0}}
+function requirePin(action){
+  pendingAction=action;$("pinInput").value="";$("pinErr").textContent="";
+  var d=$("pinDialog");if(d.showModal)d.showModal();else d.setAttribute("open","");
+  setTimeout(function(){$("pinInput").focus()},50);
+}
+function closePin(){var d=$("pinDialog");if(d.close)d.close();else d.removeAttribute("open");pendingAction=null}
+function hashPin(pin){
+  if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
+    return crypto.subtle.digest("SHA-256",new TextEncoder().encode(pin)).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf),function(b){return("0"+b.toString(16)).slice(-2)}).join("")});
+  }
+  var h=5381;for(var i=0;i<pin.length;i++)h=((h*33)+pin.charCodeAt(i))>>>0;
+  return Promise.resolve(h===2088290703?PIN_HASH:"nope");
+}
+$("pinCancel").addEventListener("click",closePin);
+$("pinOk").addEventListener("click",function(){
+  var st=pinState(),now=Date.now();
+  if(st.until>now){$("pinErr").textContent=t("pinLocked",{s:Math.ceil((st.until-now)/1000)});return}
+  hashPin(clean($("pinInput").value,8)).then(function(h){
+    if(h===PIN_HASH){store("rr_pin",{fails:0,until:0});var act=pendingAction;closePin();toast(t("pinOk"));if(act)act()}
+    else{st.fails=(st.fails||0)+1;
+      if(st.fails>=3){st.until=now+30000;st.fails=0;store("rr_pin",st);$("pinErr").textContent=t("pinLocked",{s:30})}
+      else{store("rr_pin",st);$("pinErr").textContent=t("pinWrong",{n:3-st.fails})}
+    }});
+});
+$("pinInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("pinOk").click()}});
+
+/* ---------- events ---------- */
+document.addEventListener("click",function(e){
+  var el=e.target.closest("[data-view],[data-fav],[data-contact],[data-del],[data-settle],[data-delsplit],[data-safe]");
+  if(!el)return;
+  if(el.hasAttribute("data-view"))showView(el.getAttribute("data-view"));
+  else if(el.hasAttribute("data-fav")){
+    var id=el.getAttribute("data-fav"),i=favs.indexOf(id);
+    if(i>-1){favs.splice(i,1);toast(t("msgRemoved"))}else{favs.push(id);toast(t("msgSaved"))}
+    store("rr_favs",favs);renderListings();
+  }
+  else if(el.hasAttribute("data-contact"))toast(t("contactNote"));
+  else if(el.hasAttribute("data-del")){
+    var delId=el.getAttribute("data-del");
+    requirePin(function(){myListings=myListings.filter(function(l){return l.id!==delId});
+      favs=favs.filter(function(f){return f!==delId});store("rr_my",myListings);store("rr_favs",favs);
+      renderListings();toast(t("msgDeleted"))});
+  }
+  else if(el.hasAttribute("data-settle")){
+    var sid=el.getAttribute("data-settle");
+    splits=splits.map(function(s){if(s.id===sid)s.status=s.status==="pending"?"settled":"pending";return s});
+    store("rr_splits",splits);renderSplits();
+  }
+  else if(el.hasAttribute("data-delsplit")){
+    var dsid=el.getAttribute("data-delsplit");
+    requirePin(function(){splits=splits.filter(function(s){return s.id!==dsid});
+      store("rr_splits",splits);renderSplits();toast(t("msgDeleted"))});
+  }
+  else if(el.hasAttribute("data-safe")){
+    var n=el.getAttribute("data-safe");safeDone[n]=!safeDone[n];renderSafety();
+  }
+});
+["fSearch","fCity","fType","fGender","fBudget","fSort"].forEach(function(id){
+  $(id).addEventListener("input",renderListings);$(id).addEventListener("change",renderListings)});
+$("filterForm").addEventListener("submit",function(e){e.preventDefault()});
+$("favOnlyBtn").addEventListener("click",function(){favOnly=!favOnly;this.setAttribute("aria-pressed",favOnly);renderListings()});
+$("langSel").addEventListener("change",function(){lang=this.value;store("rr_lang",lang);applyLang()});
+
+$("quizBtn").addEventListener("click",function(){
+  var mine={};QUIZ.forEach(function(q){var r=document.querySelector('input[name="q_'+q.key+'"]:checked');mine[q.key]=r?r.value:""});
+  var soft={flex:1,mod:1,any:1,bal:1};
+  var scored=ROOMIES.map(function(p){var score=0;
+    QUIZ.forEach(function(q){var a=mine[q.key],b=p[q.key];
+      score+=a===b?20:(soft[a]||soft[b])?10:0});
+    return{p:p,score:score}}).sort(function(a,b){return b.score-a.score});
+  $("matchResults").innerHTML='<h3 class="baloo" style="margin-top:24px;font-size:1.35rem">'+esc(t("matchResult"))+"</h3>"
+    +scored.map(function(x){return '<div class="card match"><div class="avatar">'+esc(x.p.name.charAt(0))+'</div>'
+      +'<div style="flex:1;min-width:170px"><h3>'+esc(x.p.name)+'</h3><div class="meta">'+esc(x.p.city)+" · "+esc(t("sampleProfile"))+'</div>'
+      +'<div class="bar" role="img" aria-label="'+x.score+'%"><i style="width:'+x.score+'%"></i></div></div>'
+      +'<div class="pct">'+x.score+"%</div></div>"}).join("")
+    +'<p class="meta" style="margin-top:12px">'+esc(t("matchNote"))+"</p>";
+  $("matchResults").scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+$("splitForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  if(rateLimited())return toast(t("rateLimit"));
+  var name=clean($("sName").value,60),total=Number($("sTotal").value),
+      names=clean($("sNames").value,120).split(",").map(function(s){return clean(s,30)}).filter(Boolean).slice(0,10);
+  if(!name||!(total>0)||total>1000000||names.length<2)return toast(t("invalidSplit"));
+  splits.unshift({id:"sp"+Date.now(),name:name,total:total,names:names,status:"pending"});
+  store("rr_splits",splits);renderSplits();this.reset();
+  toast(t("splitCreated",{amt:inr(Math.round(total/names.length))}));
+});
+
+$("addForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  if(rateLimited())return toast(t("rateLimit"));
+  var title=clean($("aTitle").value,60),area=clean($("aArea").value,40),
+      rent=Number($("aRent").value),desc=clean($("aDesc").value,160);
+  if(title.length<3||area.length<2)return toast(t("fillAll"));
+  if(!(rent>=1000&&rent<=200000))return toast(t("invalidRent"));
+  myListings.unshift({id:"my"+Date.now(),title:title,city:$("aCity").value,area:area,rent:rent,
+    deposit:rent*2,type:$("aType").value,gender:$("aGender").value,amen:[],desc:desc,mine:true,ts:Date.now()});
+  store("rr_my",myListings);renderListings();this.reset();fillCities();
+  toast(t("added"));
+});
+$("clearBtn").addEventListener("click",function(){
+  requirePin(function(){favs=[];myListings=[];splits=[];
+    store("rr_favs",favs);store("rr_my",myListings);store("rr_splits",splits);
+    renderListings();renderSplits();toast(t("msgCleared"))});
+});
+
+/* ---------- PWA hint / install ---------- */
+try{
+  var manifest={name:"RoomieRadar Public",short_name:"RoomieRadar",start_url:".",display:"standalone",
+    background_color:"#FBF6E9",theme_color:"#FACC15",icons:[]};
+  var link=document.createElement("link");link.rel="manifest";
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:"application/json"}));
+  document.head.appendChild(link);
+}catch(e){}
+
+applyLang();
+</script>
+</body>
+</html>
